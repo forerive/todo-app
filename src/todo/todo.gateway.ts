@@ -17,14 +17,26 @@ export class TodoGateway implements OnGatewayConnection, OnGatewayDisconnect {
     
   handleConnection(client: Socket) {
     console.log('接続しました:', client.id);
-    client.emit('hello', 'NestJSからこんにちは!');
+
+    const room = client.handshake.auth.room;
+
+    if (room !== 'user1' && room !== 'user2') {
+        client.disconnect();
+        return;
+    }
+
+    // クライアントをroomに参加させる
+    client.join(room);
+    
+    console.log('所属Room:', client.rooms);
   }
 
   handleDisconnect(client: Socket) {
     console.log('切断しました:', client.id);
   }
 
+// user1 roomに参加しているクライアントにtodoChangedを送信
   notifyTodoChanged() {
-    this.server.emit('todoChanged');
+    this.server.to('user1').emit('todoChanged');
   }
 }

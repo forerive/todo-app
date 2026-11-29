@@ -150,7 +150,13 @@ function renderTodos(todos) {
 
 fetchTodos();
 
-const socket = io('http://localhost:3000');
+const room = prompt('参加するRoom名を入力してください', 'user1');
+
+const socket = io('http://localhost:3000', {
+  auth: {
+    room: room,
+  },
+});
 
 socket.on('connect', () => {
   console.log('Socket.IO接続成功:', socket.id);

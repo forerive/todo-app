@@ -26,7 +26,7 @@ export class AuthService {
     const payload = {
       userId: user.id,
     };
-
+    // signAsyncでJWTを発行する
     const accessToken = await this.jwtService.signAsync(payload);
 
     return {

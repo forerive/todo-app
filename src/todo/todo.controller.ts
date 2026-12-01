@@ -14,7 +14,6 @@ import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { AuthGuard } from '../auth/auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { request } from 'http';
 import { TodoGateway } from './todo.gateway';
 
 @ApiBearerAuth()
@@ -31,11 +30,9 @@ export class TodoController {
   }
   @Post()
   async create(@Body() createTodoDto: CreateTodoDto, @Req() request) {
-    const todo = await this.todoService.create(
-      createTodoDto,
-      request.user.userId,
-    );
-    this.todoGateway.notifyTodoChanged();
+    const userId = request.user.userId;
+    const todo = await this.todoService.create(createTodoDto, userId);
+    this.todoGateway.notifyTodoChanged(userId);
     return todo;
   }
   @Patch(':id')
@@ -44,18 +41,16 @@ export class TodoController {
     @Body() updateTodoDto: UpdateTodoDto,
     @Req() request,
   ) {
-    const todo = await this.todoService.update(
-      id,
-      updateTodoDto,
-      request.user.userId,
-    );
-    this.todoGateway.notifyTodoChanged();
+    const userId = request.user.userId;
+    const todo = await this.todoService.update(id, updateTodoDto, userId);
+    this.todoGateway.notifyTodoChanged(userId);
     return todo;
   }
   @Delete(':id')
   async delete(@Param('id') id: string, @Req() request) {
-    const result = await this.todoService.delete(id, request.user.userId);
-    this.todoGateway.notifyTodoChanged();
+    const userId = request.user.userId;
+    const result = await this.todoService.delete(id, userId);
+    this.todoGateway.notifyTodoChanged(userId);
     return result;
   }
 }

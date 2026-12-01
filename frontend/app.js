@@ -150,11 +150,9 @@ function renderTodos(todos) {
 
 fetchTodos();
 
-const room = prompt('参加するRoom名を入力してください', 'user1');
-
 const socket = io('http://localhost:3000', {
   auth: {
-    room: room,
+    token: token,
   },
 });
 

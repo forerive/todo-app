@@ -14,7 +14,7 @@ import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { AuthGuard } from '../auth/auth.guard';
 import { ApiBearerAuth } from '@nestjs/swagger';
-import { TodoGateway } from './todo.gateway';
+import { RedisService } from '../redis/redis.service';
 
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
@@ -22,7 +22,7 @@ import { TodoGateway } from './todo.gateway';
 export class TodoController {
   constructor(
     private readonly todoService: TodoService,
-    private readonly todoGateway: TodoGateway,
+    private readonly redisService: RedisService,
   ) {}
   @Get()
   findAll(@Req() request) {
@@ -32,7 +32,9 @@ export class TodoController {
   async create(@Body() createTodoDto: CreateTodoDto, @Req() request) {
     const userId = request.user.userId;
     const todo = await this.todoService.create(createTodoDto, userId);
-    this.todoGateway.notifyTodoChanged(userId);
+
+    // Redisへのメッセージ送信
+    await this.redisService.publish('todoChanged', JSON.stringify({ userId }));
     return todo;
   }
   @Patch(':id')
@@ -43,14 +45,18 @@ export class TodoController {
   ) {
     const userId = request.user.userId;
     const todo = await this.todoService.update(id, updateTodoDto, userId);
-    this.todoGateway.notifyTodoChanged(userId);
+
+    // Redisへのメッセージ送信
+    await this.redisService.publish('todoChanged', JSON.stringify({ userId }));
     return todo;
   }
   @Delete(':id')
   async delete(@Param('id') id: string, @Req() request) {
     const userId = request.user.userId;
     const result = await this.todoService.delete(id, userId);
-    this.todoGateway.notifyTodoChanged(userId);
+
+    // Redisへのメッセージ送信
+    await this.redisService.publish('todoChanged', JSON.stringify({ userId }));
     return result;
   }
 }

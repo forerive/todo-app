@@ -8,6 +8,7 @@ services:
 # appを起動が先だとpostgresに接続できないエラーが発生しうるため。
     depends_on:
       - postgres
+      - redis
 # NestJSがPostgreSQLへ接続するための設定
     environment:
       DB_HOST: postgres
@@ -15,6 +16,8 @@ services:
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
       DB_DATABASE: todo
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
 
 # PostgreSQLは公式がDockerイメージを公開しているので、自分でDockerfileを書かなくても使える
   postgres:
@@ -30,6 +33,9 @@ services:
  # コンテナを削除してもDBデータを残す
     volumes:
       - postgres_data:/var/lib/postgresql/data
+# Redisも公式がDockerイメージを公開している（Redisはコンテナ内で実行するため、Windowsへのポート公開は不要）
+  redis:
+    image: redis:7
 
 volumes:
   postgres_data:
